@@ -1,6 +1,5 @@
 plugins {
     id 'java-library'
-    alias catalog.plugins.lombok apply false
     id 'application'
 }
 
@@ -12,6 +11,7 @@ configurations {
 }
 
 dependencies {
+    implementation platform(catalog.spring.boot.bom)
     implementation catalog.spring.boot.starter.web
     implementation catalog.spring.boot.starter.data.redis
     implementation catalog.spring.boot.starter.log4j2
@@ -21,7 +21,11 @@ dependencies {
     runtimeOnly catalog.jakarta.servlet.api
 }
 
-
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
 
 application {
     mainClass = 'com.xcache.XCacheApplication'

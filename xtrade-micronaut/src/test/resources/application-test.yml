@@ -1,0 +1,57 @@
+micronaut:
+  application:
+    name: xtrade-order-book-test
+  server:
+    port: -1
+  security:
+    authentication: bearer
+    token:
+      jwt:
+        signatures:
+          secret:
+            generator:
+              secret: 'testSecretKeyForJWTTokenGenerationThatIsAtLeast256Bits'
+              jws-algorithm: HS256
+        generator:
+          access-token:
+            expiration: 3600
+    intercept-url-map:
+      - pattern: /login
+        http-method: POST
+        access:
+          - isAnonymous()
+      - pattern: /**
+        access:
+          - isAuthenticated()
+    endpoints:
+      login:
+        enabled: true
+        path: /login
+
+datasources:
+  default:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+#    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ''
+    dialect: H2
+
+jpa:
+  default:
+    entity-scan:
+      packages:
+        - 'com.xtrade.order.book.model'
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        globally_quoted_identifiers: true
+        hbm2ddl:
+          auto: none
+
+liquibase:
+  datasources:
+    default:
+      enabled: true
+      change-log: classpath:db/changelog/changelog-master.xml

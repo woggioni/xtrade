@@ -1,0 +1,115 @@
+micronaut:
+  router:
+    static-resources:
+      swagger:
+        mapping: /swagger/**
+        paths: classpath:META-INF/swagger
+      swagger-ui:
+        paths: classpath:META-INF/swagger/views/swagger-ui
+        mapping: /swagger-ui/**
+  application:
+    name: xtrade-order-book
+  server:
+    host: 0.0.0.0
+    port: 8080
+  openapi:
+    enabled: true
+  security:
+    authentication: bearer
+    token:
+      jwt:
+        signatures:
+          secret:
+            generator:
+              secret: '${JWT_SECRET:pleaseChangeThisSecretKeyForProductionItMustBeAtLeast256Bits}'
+              jws-algorithm: HS256
+        generator:
+          access-token:
+            expiration: 3600
+          refresh-token:
+            enabled: true
+            secret: '${JWT_REFRESH_SECRET:pleaseChangeThisRefreshSecretKeyForProductionItMustBeAtLeast256Bits}'
+    intercept-url-map:
+      - pattern: /login
+        http-method: POST
+        access:
+          - isAnonymous()
+      - pattern: /swagger-ui/**
+        access:
+          - isAnonymous()
+      - pattern: /swagger/**
+        access:
+          - isAnonymous()
+      - pattern: /rapidoc/**
+        access:
+          - isAnonymous()
+      - pattern: /health
+        access:
+          - isAnonymous()
+      - pattern: /health/**
+        access:
+          - isAnonymous()
+      - pattern: /**
+        access:
+          - isAuthenticated()
+    endpoints:
+      login:
+        enabled: true
+        path: /login
+      logout:
+        enabled: true
+        path: /logout
+
+datasources:
+  default:
+    url: jdbc:postgresql://postgres/xtrade-micronaut
+    driver-class-name: org.postgresql.Driver
+    username: postgres
+    password: password
+    dialect: POSTGRES
+
+jpa:
+  default:
+    entity-scan:
+      packages:
+        - 'com.xtrade.order.book.model'
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: true
+        globally_quoted_identifiers: true
+        hbm2ddl:
+          auto: validate
+
+liquibase:
+  datasources:
+    default:
+      enabled: true
+      change-log: classpath:db/changelog/changelog-master.xml
+
+redis:
+  uri: redis://redis:6379
+  timeout: 60s
+  caches:
+    all-instruments:
+      expire-after-write: 1h
+micronaut-cache:
+  caffeine:
+    caches:
+      all-instruments:
+        expire-after-write: 1h
+
+endpoints:
+  all:
+    enabled: true
+    sensitive: false
+  health:
+    enabled: true
+    sensitive: false
+  info:
+    enabled: true
+    sensitive: false
+
+jackson:
+  serialization:
+    indent-output: true

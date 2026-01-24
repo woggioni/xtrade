@@ -14,51 +14,87 @@ pluginManagement {
 dependencyResolutionManagement {
     versionCatalogs {
         catalog {
-            version('spring-boot', '3.5.8')
-            version('spring-session', '3.5.3')
-            version('spring-security', '6.5.7')
-            version('liquibase', '5.0.1')
-            version('h2', '2.4.240')
-            version('hibernate', '7.1.8.Final')
-            version('jakarta-servlet-api', '6.0.0')
-            version('swagger2', '3.0.0')
+            // Micronaut versions
+            version('micronaut', '4.10.7')
+            version('micronaut-gradle-plugin', '4.6.1')
+//            version('logback', '1.5.25')
+            version('snakeyaml', '2.5')
+            version('spring-boot-bom', '3.5.10')
             version('springdoc-openapi', '2.0.2')
-            version('junit.jupiter', '6.0.1')
+
+            // Other versions (kept from original)
+            version('liquibase', '4.33.0')
+            version('h2', '2.4.240')
+            version('hibernate', '6.6.41.Final')
+            version('jakarta-servlet-api', '6.1.0')
+            version('junit-jupiter', '5.11.3')
+            version('junit-platform', '1.11.3')
             version('lombok', '1.18.42')
             version('my-gradle-plugins', '2025.11.19')
-            version('postgresql', '42.7.8')
-            version('opentelemetry', '2.22.0')
+            version('postgresql', '42.7.4')
 
+            // Plugins
             plugin('lombok', 'net.woggioni.gradle.lombok').versionRef('my-gradle-plugins')
+            plugin('micronaut-application', 'io.micronaut.application').versionRef('micronaut')
+            plugin('micronaut-library', 'io.micronaut.library').versionRef('micronaut')
+            plugin('micronaut-minimal-app', 'io.micronaut.minimal.application').versionRef('micronaut-gradle-plugin')
 
+            // Micronaut BOM
+            library('micronaut-bom', 'io.micronaut.platform', 'micronaut-platform').versionRef('micronaut')
+
+            // Micronaut Core
+            library('micronaut-http-server-netty', 'io.micronaut', 'micronaut-http-server-netty').withoutVersion()
+            library('micronaut-http-client', 'io.micronaut', 'micronaut-http-client').withoutVersion()
+            library('micronaut-runtime', 'io.micronaut', 'micronaut-runtime').withoutVersion()
+            library('micronaut-inject', 'io.micronaut', 'micronaut-inject').withoutVersion()
+            library('micronaut-inject-java', 'io.micronaut', 'micronaut-inject-java').withoutVersion()
+
+            // Micronaut Data
+            library('micronaut-data-hibernate-jpa', 'io.micronaut.data', 'micronaut-data-hibernate-jpa').withoutVersion()
+            library('micronaut-hibernate-jpa', 'io.micronaut.sql', 'micronaut-hibernate-jpa').withoutVersion()
+            library('micronaut-jdbc-hikari', 'io.micronaut.sql', 'micronaut-jdbc-hikari').withoutVersion()
+
+            // Micronaut Security
+            library('micronaut-security', 'io.micronaut.security', 'micronaut-security').withoutVersion()
+            library('micronaut-security-jwt', 'io.micronaut.security', 'micronaut-security-jwt').withoutVersion()
+            library('micronaut-security-annotations', 'io.micronaut.security', 'micronaut-security-annotations').withoutVersion()
+
+            // Micronaut Liquibase
+            library('micronaut-liquibase', 'io.micronaut.liquibase', 'micronaut-liquibase').withoutVersion()
+
+            // Micronaut Redis & Cache
+            library('micronaut-redis-lettuce', 'io.micronaut.redis', 'micronaut-redis-lettuce').withoutVersion()
+            library('micronaut-cache-caffeine', 'io.micronaut.cache', 'micronaut-cache-caffeine').withoutVersion()
+
+            // Micronaut OpenAPI / Swagger
+            library('micronaut-openapi', 'io.micronaut.openapi', 'micronaut-openapi').withoutVersion()
+            library('micronaut-openapi-annotations', 'io.micronaut.openapi', 'micronaut-openapi-annotations').withoutVersion()
+            library('swagger-annotations', 'io.swagger.core.v3', 'swagger-annotations').version('2.2.22')
+
+            // Micronaut Validation
+            library('micronaut-validation', 'io.micronaut.validation', 'micronaut-validation').withoutVersion()
+            library('micronaut-validation-processor', 'io.micronaut.validation', 'micronaut-validation-processor').withoutVersion()
+
+            // Micronaut Serde (serialization)
+            library('micronaut-serde-jackson', 'io.micronaut.serde', 'micronaut-serde-jackson').withoutVersion()
+            library('micronaut-serde-processor', 'io.micronaut.serde', 'micronaut-serde-processor').withoutVersion()
+
+            // Micronaut Management (actuator equivalent)
+            library('micronaut-management', 'io.micronaut', 'micronaut-management').withoutVersion()
+
+            // Micronaut Testing
+            library('micronaut-test-junit5', 'io.micronaut.test', 'micronaut-test-junit5').withoutVersion()
+
+            // Other libraries
             library('lombok', 'org.projectlombok', 'lombok').versionRef('lombok')
-            library('hibernate-jpamodelgen', 'org.hibernate', 'hibernate-jpamodelgen').versionRef('hibernate')
-            library('spring-boot-starter', 'org.springframework.boot', 'spring-boot-starter').versionRef('spring-boot')
-            library('spring-boot-starter-web', 'org.springframework.boot', 'spring-boot-starter-web').versionRef('spring-boot')
-            library('spring-boot-starter-data-jpa', 'org.springframework.boot', 'spring-boot-starter-data-jpa').versionRef('spring-boot')
-            library('spring-boot-starter-security', 'org.springframework.boot', 'spring-boot-starter-security').versionRef('spring-boot')
-            library('spring-boot-starter-data-redis', 'org.springframework.boot', 'spring-boot-starter-data-redis').versionRef('spring-boot')
-            library('spring-boot-starter-log4j2', 'org.springframework.boot', 'spring-boot-starter-log4j2').versionRef('spring-boot')
-            library('spring-boot-starter-webflux', 'org.springframework.boot', 'spring-boot-starter-webflux').versionRef('spring-boot')
-            library('spring-boot-starter-undertow', 'org.springframework.boot', 'spring-boot-starter-undertow').versionRef('spring-boot')
-            library('spring-boot-starter-test', 'org.springframework.boot', 'spring-boot-starter-test').versionRef('spring-boot')
-            library('spring-boot-starter-actuator', 'org.springframework.boot', 'spring-boot-starter-actuator').versionRef('spring-boot')
-            library('spring-boot-starter-cache', 'org.springframework.boot', 'spring-boot-starter-cache').versionRef('spring-boot')
-            library('spring-session-data-redis', 'org.springframework.session', 'spring-session-data-redis').versionRef('spring-session')
-            library('spring-security-test', 'org.springframework.security', 'spring-security-test').versionRef('spring-security')
+            library('hibernate-jpamodelgen', 'org.hibernate.orm', 'hibernate-jpamodelgen').withoutVersion()
             library('liquibase-core', 'org.liquibase', 'liquibase-core').versionRef('liquibase')
-            library('jakarta-servlet-api', 'jakarta.servlet', 'jakarta.servlet-api').versionRef('jakarta-servlet-api')
-            library('swagger2', 'io.springfox', 'springfox-swagger2').versionRef('swagger2')
-            library('springdoc-openapi-starter-webmvc-ui',
-                    'org.springdoc',
-                    'springdoc-openapi-starter-webmvc-ui'
-            ).versionRef('springdoc-openapi')
-            library('opentelemetry.javaagent', 'io.opentelemetry.javaagent', 'opentelemetry-javaagent').versionRef('opentelemetry')
-
-
             library('h2', 'com.h2database', 'h2').versionRef('h2')
             library('postgresql', 'org.postgresql', 'postgresql').versionRef('postgresql')
+            library('logback-classic', 'ch.qos.logback', 'logback-classic').withoutVersion()
+            library('snakeyaml', 'org.yaml', 'snakeyaml').versionRef('snakeyaml')
 
+            // JUnit
             [
                 'junit-jupiter-api', 'junit-jupiter-params', 'junit-jupiter-engine'
             ].each {
@@ -75,12 +111,34 @@ dependencyResolutionManagement {
                     'junit-platform-reporting',
                     'junit-platform-jfr'
             ].each {
-                library(it, 'org.junit.platform', it).versionRef('junit-jupiter')
+                library(it, 'org.junit.platform', it).versionRef('junit-platform')
             }
 
+            library('spring-boot-bom', 'org.springframework.boot', 'spring-boot-dependencies').versionRef('spring-boot-bom')
+
+            library('spring-boot-starter', 'org.springframework.boot', 'spring-boot-starter')withoutVersion()
+            library('spring-boot-starter-web', 'org.springframework.boot', 'spring-boot-starter-web')withoutVersion()
+            library('spring-boot-starter-data-redis', 'org.springframework.boot', 'spring-boot-starter-data-redis').withoutVersion()
+            library('spring-boot-starter-data-jpa', 'org.springframework.boot', 'spring-boot-starter-data-jpa').withoutVersion()
+            library('spring-boot-starter-security', 'org.springframework.boot', 'spring-boot-starter-security').withoutVersion()
+            library('spring-boot-starter-cache', 'org.springframework.boot', 'spring-boot-starter-cache').withoutVersion()
+            library('spring-boot-starter-log4j2', 'org.springframework.boot', 'spring-boot-starter-log4j2').withoutVersion()
+            library('spring-boot-starter-undertow', 'org.springframework.boot', 'spring-boot-starter-undertow').withoutVersion()
+            library('spring-boot-starter-actuator', 'org.springframework.boot', 'spring-boot-starter-actuator').withoutVersion()
+            library('spring-boot-starter-test', 'org.springframework.boot', 'spring-boot-starter-test').withoutVersion()
+            library('spring-session-data-redis', 'org.springframework.session', 'spring-session-data-redis').withoutVersion()//.versionRef('spring-session')
+            library('spring-security-test', 'org.springframework.security', 'spring-security-test').withoutVersion()//.versionRef('spring-security')
+            library('jakarta-servlet-api', 'jakarta.servlet', 'jakarta.servlet-api').versionRef('jakarta-servlet-api')
+
+            library('springdoc-openapi-starter-webmvc-ui',
+                    'org.springdoc',
+                    'springdoc-openapi-starter-webmvc-ui'
+            ).versionRef('springdoc-openapi')
         }
     }
 }
 
 rootProject.name = 'xtrade'
 include 'xcache'
+include 'xtrade-micronaut'
+include 'xtrade-spring-boot'

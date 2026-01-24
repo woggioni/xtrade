@@ -1,0 +1,107 @@
+plugins {
+    id 'java-library'
+    id 'application'
+    id 'jacoco'
+    alias(catalog.plugins.micronaut.minimal.app)
+    alias(catalog.plugins.lombok)
+}
+
+dependencies {
+    // Micronaut BOM
+    implementation platform(catalog.micronaut.bom)
+
+    // Micronaut Core
+    implementation catalog.micronaut.http.server.netty
+    implementation catalog.micronaut.http.client
+    implementation catalog.micronaut.runtime
+    implementation catalog.micronaut.serde.jackson
+
+    // Micronaut Data / JPA
+    implementation catalog.micronaut.data.hibernate.jpa
+    implementation catalog.micronaut.jdbc.hikari
+
+    // Micronaut Security with JWT
+    implementation catalog.micronaut.security
+    implementation catalog.micronaut.security.jwt
+    annotationProcessor catalog.micronaut.security.annotations
+
+    // Micronaut Liquibase
+    implementation catalog.micronaut.liquibase
+
+    // Micronaut Redis & Cache
+    implementation catalog.micronaut.redis.lettuce
+    implementation catalog.micronaut.cache.caffeine
+
+    // Micronaut Management (actuator equivalent)
+    implementation catalog.micronaut.management
+
+    // Micronaut OpenAPI / Swagger
+    annotationProcessor catalog.micronaut.openapi
+    compileOnly catalog.micronaut.openapi.annotations
+    compileOnly catalog.swagger.annotations
+
+    // Micronaut Validation
+    implementation catalog.micronaut.validation
+//    annotationProcessor catalog.micronaut.validation.processor
+
+    // Micronaut annotation processors
+//    annotationProcessor catalog.micronaut.serde.processor
+//    annotationProcessor catalog.micronaut.data.hibernate.jpa
+//    annotationProcessor catalog.hibernate.jpamodelgen
+//    annotationProcessor catalog.micronaut.inject.java
+
+    // BCrypt for password encoding
+    implementation 'org.mindrot:jbcrypt:0.4'
+
+    // Database
+    runtimeOnly catalog.postgresql
+
+    // Logging
+    runtimeOnly catalog.logback.classic
+    runtimeOnly catalog.snakeyaml
+
+//    testAnnotationProcessor platform(catalog.micronaut.bom)
+//    testAnnotationProcessor catalog.micronaut.inject.java
+
+    // Testing
+//    testImplementation catalog.micronaut.test.junit5
+    testImplementation catalog.micronaut.http.client
+    testRuntimeOnly catalog.h2
+}
+
+application {
+    mainClass = 'com.xtrade.order.book.OrderBookApplication'
+}
+
+test {
+    finalizedBy jacocoTestReport
+}
+
+jacocoTestReport {
+    dependsOn test
+}
+
+tasks.register("run-swagger", JavaExec) {
+    group = 'application'
+    description = 'Run the application with the SwaggerUI enabled'
+    sourceSets.main.output.classesDirs
+    Provider<Jar> jarTaskProvider = tasks.named(JavaPlugin.JAR_TASK_NAME, Jar)
+
+    classpath(configurations.runtimeClasspath)
+    classpath(jarTaskProvider)
+    mainClass = project.extensions.getByType(JavaApplication.class).mainClass
+    systemProperty("micronaut.openapi.enabled", "true")
+}
+
+tasks.named(JavaPlugin.COMPILE_JAVA_TASK_NAME, JavaCompile.class) {
+    options.fork = true
+    options.forkOptions.jvmArgs += '-Dmicronaut.openapi.views.spec=swagger-ui.enabled=true'
+}
+
+micronaut {
+    runtime("netty")
+    testRuntime("junit5")
+    processing {
+        incremental(true)
+    }
+}
