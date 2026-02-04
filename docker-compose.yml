@@ -10,6 +10,8 @@ volumes:
     driver: local
   kibana-data:
     driver: local
+  grafana-data:
+    driver: local
 services:
   xtrade-micronaut:
     build:
@@ -46,7 +48,7 @@ services:
       target: release-xtrade-spring-boot
     restart: unless-stopped
     environment:
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://apm:8200
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://grafana:4318
       - OTEL_EXPORTER_OTLP_TRACES_INSECURE=True
       - OTEL_EXPORTER_OTLP_METRICS_INSECURE=True
       - OTEL_TRACES_EXPORTER=otlp
@@ -75,7 +77,8 @@ services:
       target: release-xcache
     restart: unless-stopped
     environment:
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://apm:8200
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://grafana:4318
+#      - OTEL_EXPORTER_OTLP_ENDPOINT=http://apm:8200
       - OTEL_EXPORTER_OTLP_TRACES_INSECURE=True
       - OTEL_EXPORTER_OTLP_METRICS_INSECURE=True
       - OTEL_TRACES_EXPORTER=otlp
@@ -155,7 +158,7 @@ services:
       resources:
         limits:
           cpus: "0.5"
-          memory: 2G
+          memory: 3G
 #    ulimits:
 #      memlock:
 #        soft: -1
@@ -226,3 +229,17 @@ services:
         limits:
           cpus: "1.00"
           memory: 128m
+  grafana:
+    image: grafana/otel-lgtm:${GRAFANA_VERSION}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:4040:4040"
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - grafana-data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
