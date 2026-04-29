@@ -12,4 +12,15 @@
                 request-pipelining="true"/>
         <!--retry-policy max-attempts="10" initial-delay="PT1S" exp="1.2"/-->
     </profile>
+
+    <profile name="rbcs-server" base-url="http://rbcs-server:8080/" max-connections="4" enable-compression="false">
+        <no-auth/>
+        <connection
+                idle-timeout="PT5S"
+                read-idle-timeout="PT10S"
+                write-idle-timeout="PT10S"
+                request-pipelining="true"/>
+        <!--retry-policy max-attempts="10" initial-delay="PT1S" exp="1.2"/-->
+    </profile>
+
 </rbcs-client:profiles>

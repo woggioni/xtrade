@@ -19,6 +19,7 @@ services:
       target: release-xtrade-micronaut
     restart: unless-stopped
     environment:
+#      - OTEL_EXPORTER_OTLP_ENDPOINT=http://grafana:4318
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://apm:8200
       - OTEL_EXPORTER_OTLP_TRACES_INSECURE=True
       - OTEL_EXPORTER_OTLP_METRICS_INSECURE=True
@@ -48,7 +49,8 @@ services:
       target: release-xtrade-spring-boot
     restart: unless-stopped
     environment:
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://grafana:4318
+#      - OTEL_EXPORTER_OTLP_ENDPOINT=http://grafana:4318
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://apm:8200
       - OTEL_EXPORTER_OTLP_TRACES_INSECURE=True
       - OTEL_EXPORTER_OTLP_METRICS_INSECURE=True
       - OTEL_TRACES_EXPORTER=otlp
@@ -77,8 +79,8 @@ services:
       target: release-xcache
     restart: unless-stopped
     environment:
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://grafana:4318
-#      - OTEL_EXPORTER_OTLP_ENDPOINT=http://apm:8200
+#      - OTEL_EXPORTER_OTLP_ENDPOINT=http://grafana:4318
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://apm:8200
       - OTEL_EXPORTER_OTLP_TRACES_INSECURE=True
       - OTEL_EXPORTER_OTLP_METRICS_INSECURE=True
       - OTEL_TRACES_EXPORTER=otlp
@@ -103,14 +105,47 @@ services:
         limits:
           cpus: "4.00"
           memory: 2G
-  rbcs-client:
+  rbcs-server:
     build:
-      context: deploy/rbcs
-    profiles:
-      - benchmark
+      context: deploy/rbcs-server
+    command:
+      - server
+    environment:
+#      - OTEL_EXPORTER_OTLP_ENDPOINT=http://grafana:4318
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://apm:8200
+      - OTEL_EXPORTER_OTLP_TRACES_INSECURE=True
+      - OTEL_EXPORTER_OTLP_METRICS_INSECURE=True
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_METRICS_EXPORTER=otlp
+      - OTEL_LOGS_EXPORTER=otlp
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=xcache,service.version=0.0.1,deployment.environment=production
+    #      - OTEL_TRACES_SAMPLER=parentbased_traceidratio
+    #      - OTEL_TRACES_SAMPLER_ARG=0.01
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 512m
+  rbcs-client-xcache:
+    build:
+      context: deploy/rbcs-client
+    command: ["java", "-jar", "rbcs-cli.jar", "client", "-c", "rbcs-client.xml", "-p", "xcache", "benchmark", "-e", "50000", "-s", "1024", "-r"]
     depends_on:
       xcache:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 512m
+  rbcs-client-rbcs:
+    build:
+      context: deploy/rbcs-client
+    command: [ "java", "-jar", "rbcs-cli.jar", "client", "-c", "rbcs-client.xml", "-p", "rbcs-server", "benchmark", "-e", "50000", "-s", "1024", "-r" ]
+    depends_on:
+      rbcs-server:
+        condition: service_started
     deploy:
       resources:
         limits:
@@ -161,17 +196,17 @@ services:
           memory: 3G
 #    ulimits:
 #      memlock:
-#        soft: -1
-#        hard: -1
+#        soft: 8388608
+#        hard: 8388608
     healthcheck:
       test:
         [
           "CMD-SHELL",
           "curl -s http://localhost:9200 | grep -q '\"name\" : \"elasticsearch\"'",
         ]
-      interval: 10s
+      interval: 30s
       timeout: 10s
-      retries: 10
+      retries: 6
   kibana:
     image: docker.elastic.co/kibana/kibana:${STACK_VERSION}
     restart: unless-stopped
@@ -215,7 +250,7 @@ services:
     image: postgres:${POSTGRES_VERSION}-alpine
     restart: unless-stopped
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
     environment:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     healthcheck:
